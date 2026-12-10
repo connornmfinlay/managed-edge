@@ -1,0 +1,12 @@
+---
+- import_tasks: install.yml
+  tags:
+    - fail2ban
+    - install
+    - fail2ban_install
+
+- import_tasks: configure.yml
+  tags:
+    - fail2ban
+    - config
+    - fail2ban_config

@@ -1,0 +1,11 @@
+---
+all:
+  children:
+    teststack:
+      hosts:
+        ts-ctrl01:
+        ts-ctrl02:
+        ts-ctrl03:
+        ts-mcomp01:
+        ts-hcomp01:
+

@@ -1,0 +1,20 @@
+---
+- name: Configure haproxy
+  block:
+    - name: Copy dhparam file
+      ansible.builtin.copy:
+        src: "{{ haproxy_dhparam_file }}"
+        dest: "{{ haproxy_dhparam_location}}"
+        mode: "0640"
+      when: 
+        - haproxy_dhparam | bool
+        - haproxy_dhparam_file is defined
+
+    - name: Copy haproxy config template
+      ansible.builtin.template:
+        src: "{{ haproxy_template }}"
+        dest: "{{ haproxy_config_file }}"
+        validate: haproxy -c -f %s
+        mode: "0640"
+  notify:
+    - Restart haproxy

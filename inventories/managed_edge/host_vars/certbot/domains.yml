@@ -1,0 +1,26 @@
+---
+# Certbot
+lego_custom_path: "/opt/lego"
+lego_domains:
+  - email: hpcsys-bayes@example.org
+    targets:
+      - haproxy01
+      - haproxy02
+    service: haproxy
+    domains:
+      - vdi.example.org
+      - catalogue.example.org
+      - vdi.example.org
+      - notebook.example.org
+      - portal.example.org
+      - projects.example.org
+      - puma2-web.example.org
+      - status.example.org
+      - turnip.example.org
+      - registry.example.org
+      - oot.example.org
+  - email: hpcsys-bayes@example.org
+    targets:
+      - mft01
+    domains:
+      - mft.example.org

@@ -1,0 +1,51 @@
+---
+- name: Register | Add host to CheckMK
+  checkmk.general.host:
+    server_url: "{{ checkmk_server_url }}"
+    site: "{{ checkmk_site }}"
+    automation_user: "{{ checkmk_automation_user }}"
+    automation_secret: "{{ checkmk_automation_secret }}"
+    name: "{{ inventory_hostname }}"
+    folder: "/{{ checkmk_folder }}"
+    state: present
+    validate_certs: "{{ checkmk_validate_certs }}"
+  delegate_to: localhost
+  become: false
+
+- name: Register | Discover services for new host
+  checkmk.general.discovery:
+    server_url: "{{ checkmk_server_url }}"
+    site: "{{ checkmk_site }}"
+    automation_user: "{{ checkmk_automation_user }}"
+    automation_secret: "{{ checkmk_automation_secret }}"
+    host_name: "{{ inventory_hostname }}"
+    state: tabula_rasa
+    validate_certs: "{{ checkmk_validate_certs }}"
+  delegate_to: localhost
+  become: false
+
+- name: Register | Activate changes
+  checkmk.general.activation:
+    server_url: "{{ checkmk_server_url }}"
+    site: "{{ checkmk_site }}"
+    automation_user: "{{ checkmk_automation_user }}"
+    automation_secret: "{{ checkmk_automation_secret }}"
+    force_foreign_changes: true
+    validate_certs: "{{ checkmk_validate_certs }}"
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Register agent TLS
+  ansible.builtin.command:
+    cmd: >
+      cmk-agent-ctl register
+      --hostname {{ inventory_hostname }}
+      --server {{ checkmk_server_ip }}
+      --site {{ checkmk_site }}
+      --trust-cert
+      --user {{ checkmk_automation_user }}
+      --password {{ checkmk_automation_secret }}
+  register: cmk_register_result
+  changed_when: "'Registration complete' in cmk_register_result.stdout or cmk_register_result.rc == 0"
+  failed_when: false

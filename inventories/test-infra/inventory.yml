@@ -1,0 +1,11 @@
+---
+all:
+  children:
+    infra_hosts:
+      hosts:
+        test01: 
+          ansible_hostname: <hidden>
+        test02:
+          ansible_hostname: <hidden>
+        test03:
+          ansible_hostname: <hidden>

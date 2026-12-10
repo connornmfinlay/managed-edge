@@ -1,0 +1,8 @@
+---
+- name: APT | Update cache & upgrade packages
+  ansible.builtin.apt:
+    name: "*"
+    update_cache: "{{ update_pkg_cache }}"
+    state: latest
+    autoremove: true
+    clean: true

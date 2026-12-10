@@ -1,0 +1,12 @@
+---
+# UFW
+# Ranges & IPs
+ufw_support_services: <hidden>/26
+ufw_checkmk: <hidden>/32
+
+ufw_rules:
+  - { rule: allow, port: 22, proto: tcp, from_ip: "{{ ufw_support_services }}", comment: "Allow SSH in from Support Services"}
+  - { rule: allow, port: 80, proto: tcp, from_ip: "{{ hostvars['haproxy01']['vlan_3041_ip'] }}", comment: "Allow HTTP from haproxy01"}
+  - { rule: allow, port: 80, proto: tcp, from_ip: "{{ hostvars['haproxy02']['vlan_3041_ip'] }}", comment: "Allow HTTP from haproxy02"}
+  - { rule: allow, port: 80, proto: tcp, from_ip: "{{ hostvars['mft-gateway']['vlan_3041_ip'] }}", comment: "Allow HTTP from mft-gateway (LetsEncrypt)"}
+  - { rule: allow, port: 6556, proto: tcp, from_ip: "{{ ufw_checkmk }}", comment: "Allow CheckMK"}

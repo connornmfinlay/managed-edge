@@ -1,0 +1,2 @@
+f2b_jail_conf: /etc/fail2ban/jail.local
+f2b_service_enabled: yes

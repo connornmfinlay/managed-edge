@@ -1,0 +1,31 @@
+---
+- name: Get current certificates
+  ansible.builtin.shell: >-
+    "{{ lego_script }}"
+    --path {{ lego_path }}
+    --server {{ lego_server }}
+    list -n
+  register: lego_list_output
+
+- name: Basic checks on command output
+  ansible.builtin.assert:
+    that: 
+      - lego_list_output.stderr_lines | length == 0
+      - lego_list_output.rc == 0
+    quiet: true
+
+- name: Set fact for existing certs
+  ansible.builtin.set_fact:
+    existing_certs: "{{ lego_list_output.stdout_lines }}"
+
+- name: Obtain Missing Certificates
+  ansible.builtin.include_tasks: run.yml
+  loop: "{{ lego_domains }}"
+  loop_control:
+    loop_var: cert
+
+- name: Setup certificate renewal
+  ansible.builtin.include_tasks: renew.yml
+  when: 
+    - not (lego_dry_run | bool) or
+      yes_i_really_want_to_run_renew_because_this_is_a_test_environment | default(false) | bool

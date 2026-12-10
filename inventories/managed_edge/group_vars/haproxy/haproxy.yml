@@ -1,0 +1,118 @@
+---
+# Haproxy
+# Ranges & IPs
+haproxy_web_addr: "{{ web_addr.split('/')[0] }}"
+haproxy_data_gov_scot: "{{ data_gov_scot.split('/')[0] }}"
+haproxy_stats_addr: "{{ vlan_3041_ip }}"
+haproxy_stats_uri: "/"
+haproxy_stats_port: 8404
+haproxy_stats_user: admin
+
+# Frontends & Backends
+haproxy_frontends:
+  - name: web
+    mode: http
+    http_requests:
+      - 'http-request set-header X-Forwarded-Proto https if { ssl_fc }'
+    default_backend: nginxservers
+    address: "{{ haproxy_web_addr }}"
+    port: 443
+    transparent: true
+    ssl: true
+    crts:
+      - /etc/ssl/certbot/vdi.example.org.pem
+    custom_options: []
+  - name: dgs
+    mode: http
+    http_requests:
+      - 'http-request set-header X-Forwarded-Proto https if { ssl_fc }'
+    default_backend: nginxservers
+    address: "{{ haproxy_data_gov_scot }}"
+    port: 443
+    transparent: true
+    ssl: true
+    crts: 
+      - /etc/ssl/web/dgs/dgs.cer
+      - /etc/ssl/shiny/shiny.data.gov.scot.pem
+    custom_options: []
+  - name: http
+    mode: http
+    custom_options:
+      - 'acl is_well_known path_beg -i /.well-known/acme-challenge/'
+      - 'use_backend certbot if is_well_known'
+      - 'redirect scheme https code 301 if !is_well_known !{ ssl_fc }'
+    address: "{{ haproxy_web_addr }}"
+    port: 80
+    transparent: true
+    ssl: false
+
+haproxy_backends:
+  - name: nginxservers
+    mode: http
+    balance: leastconn
+    cookie: SERVER insert indirect nocache secure httponly
+    options:
+      - forwardfor
+    servers:
+    - name: nginx01
+      address: <hidden>
+      port: 80
+      options:
+        - check
+        - "cookie nginx01"
+    - name: nginx02
+      address: <hidden>
+      port: 80
+      options:
+        - check
+        - "cookie nginx02"
+  - name: certbot
+    mode: http
+    servers:
+    - name: certbot
+      address: "{{ hostvars['certbot'].vlan_3041_ip }}"
+      port: 80
+  - name: nginxdev
+    mode: http
+    balance: leastconn
+    cookie: SERVER insert indirect nocache secure httponly
+    options:
+      - forwardfor
+    servers:
+    - name: nginx-dev
+      address: <hidden>
+      port: 80
+      options:
+        - check
+        - "cookie nginx-dev"
+
+haproxy_connect_timeout: 5000
+haproxy_client_timeout: 3600s
+haproxy_server_timeout: 3600s
+haproxy_dhparam: true
+haproxy_defaults_vars:
+  - 'timeout http-request 10s'
+  - 'timeout client-fin 1s'
+  - 'timeout server-fin 1s'
+haproxy_global_vars:
+  - 'ssl-default-bind-curves X25519:prime256v1:secp384r1'
+  - 'ssl-default-bind-ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305'
+  - 'ssl-default-bind-ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
+  - 'ssl-default-bind-options prefer-client-ciphers ssl-min-ver TLSv1.2 no-tls-tickets'
+  - 'ssl-default-server-ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305'
+  - 'ssl-default-server-ciphersuites TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256d'
+  - 'ssl-default-server-options ssl-min-ver TLSv1.2 no-tls-tickets'
+  - 'ca-base /etc/ssl/certs'
+  - 'crt-base /etc/ssl/private'
+
+haproxy_listens:
+  - name: stats
+    address: "{{ haproxy_stats_addr }}"
+    port: "{{ haproxy_stats_port }}" 
+    mode: http
+    custom_options:
+      - "stats enable"
+      - "stats uri {{ haproxy_stats_uri }}"
+      - "stats refresh 5s"
+      - "stats show-legends"
+      - "stats auth {{ haproxy_stats_user }}:{{ haproxy_stats_password }}"

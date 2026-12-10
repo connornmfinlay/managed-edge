@@ -1,0 +1,6 @@
+[Unit]
+Description=Weekly clamav scan
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/{{ clamav_weekly_script }}

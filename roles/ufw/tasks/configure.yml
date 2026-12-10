@@ -1,0 +1,45 @@
+---
+- name: Configure UFW
+  tags: [ufw, config, ufw_config]
+  block:
+    - name: Clearing existing rules
+      community.general.ufw:
+        state: reset
+      when:
+        - (ufw_reset_first | bool) or
+          ('ufw_reset' in (ansible_run_tags | default([])))
+
+    - name: Apply UFW rules
+      community.general.ufw:
+        state: "{{ item.state | default(omit) }}"
+        direction: "{{ item.direction | default(omit) }}"
+        interface_in: "{{ item.interface_in | default(omit) }}"
+        interface_out: "{{ item.interface_out | default(omit) }}"
+        rule: "{{ item.rule | default(omit) }}"
+        port: "{{ item.port | default(omit) }}"
+        proto: "{{ item.proto | default(omit) }}"
+        from_ip: "{{ item.from_ip | default(omit) }}"
+        to_ip: "{{ item.to_ip | default(omit) }}"
+        comment: "{{ item.comment | default(omit) }}"
+      loop: "{{ ufw_rules }}"
+
+    - name: Set default incoming policy
+      community.general.ufw:
+        direction: incoming
+        policy: "{{ incoming_policy }}"
+
+    - name: Set default outgoing policy
+      community.general.ufw:
+        direction: outgoing
+        policy: "{{ outgoing_policy }}"
+
+    - name: Set default routing policy
+      community.general.ufw:
+        direction: routed
+        policy: "{{ routing_policy }}"
+
+    - name: UFW being {{ ufw_state }}
+      community.general.ufw:
+        state: "{{ ufw_state }}"
+    
+

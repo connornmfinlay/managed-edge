@@ -1,0 +1,16 @@
+---
+- name: install fail2ban
+  ansible.builtin.package:
+    name: "{{ f2b_package }}"
+    state: present
+
+- name: enable fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    enabled: "{{ f2b_service_enabled | bool }}"
+
+- name: start fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+  when: f2b_service_enabled | bool

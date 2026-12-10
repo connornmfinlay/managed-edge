@@ -1,0 +1,7 @@
+inventories/dev
+vault_pass.txt
+.DS_Store
+.vscode
+.zed
+.ansible/.lock
+container/

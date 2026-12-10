@@ -1,0 +1,7 @@
+chrony_sources:
+  servers:
+    - source: <hidden>
+      options:
+        - "iburst"
+        - "maxpoll 9"
+  pools: []

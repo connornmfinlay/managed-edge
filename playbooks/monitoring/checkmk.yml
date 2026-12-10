@@ -1,0 +1,6 @@
+---
+- name: Install checkmk
+  hosts: all
+  become: true
+  roles:
+    - checkmk

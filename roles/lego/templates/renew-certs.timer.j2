@@ -1,0 +1,10 @@
+[Unit]
+Description=Renew Let Encrypt Certificates
+
+[Timer]
+Persistent=true
+OnCalendar={{ lego_renew_cron }}
+RandomizedDelaySec={{ lego_renew_delay }}
+
+[Install]
+WantedBy=timers.target

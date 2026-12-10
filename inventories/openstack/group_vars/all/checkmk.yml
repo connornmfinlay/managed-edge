@@ -1,0 +1,6 @@
+checkmk_site: "pan_cr4"
+checkmk_automation_user: automation
+checkmk_server_url: "http://<hidden>/"
+
+checkmk_server_ip: <hidden>
+checkmk_folder: openstack

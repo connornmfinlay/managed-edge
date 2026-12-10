@@ -1,0 +1,57 @@
+---
+- name: Deploy SSH gateway config
+  hosts: ssh_gateways
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Generate vars
+      tags: [ufw, ufw_config, keepalived, keepalived_config, rsyslog, rsyslog_config, config]
+      block:
+        # Each server builds a list of the other server IPs
+        # The list is need to generate additional ufw rules and configure keepalived
+        - name: Collect peer hostnames (exclude self)
+          ansible.builtin.set_fact:
+            _peer_hosts: >-
+              {{
+                (groups['edge_gateway'] | default([]) if 'edge_gateway' in group_names
+                else groups['core_gateway'] | default([]))
+                | difference([inventory_hostname])
+              }}
+
+        - name: Build peer IP list (keepalived_peer_src_ip)
+          ansible.builtin.set_fact:
+            keepalived_unicast_peers: "{{ (keepalived_unicast_peers | default([])) + [ hostvars[item].keepalived_peer_src_ip ] }}"
+          loop: "{{ _peer_hosts }}"
+          when: _peer_hosts | length > 0
+
+        - name: Create peer list for rsyslog
+          ansible.builtin.set_fact:
+            gateway_rsyslog_targets: "{{ keepalived_unicast_peers }}"
+
+        - name: Turn peer IPs into UFW rules (allow to and from each)
+          ansible.builtin.set_fact:
+            _ufw_peer_rules: >-
+              {{
+                (_ufw_peer_rules | default([]))
+                + [
+                    { 'rule': 'allow', 'from_ip': item, 'proto': 'vrrp', 'direction': 'in', 'comment': 'Allow incoming vrrp from other ssh gateway servers' },
+                    { 'rule': 'allow', 'to_ip': item, 'proto': 'vrrp', 'direction': 'out', 'comment': 'Allow outgoing vrrp to other ssh gateway servers' },
+                    { 'rule': 'allow', 'from_ip': item, 'port': '514', 'direction': 'in', 'comment': 'Allow rsyslog from other ssh gateway servers' },
+                    { 'rule': 'allow', 'to_ip': item, 'port': '514', 'direction': 'out', 'comment': 'Allow rsyslog to other ssh gateway servers' }
+                  ]
+              }}
+          loop: "{{ (keepalived_unicast_peers | default([])) | unique }}"
+
+        - name: Final UFW rules = base + peer rules
+          ansible.builtin.set_fact:
+            ufw_rules: "{{ (ufw_rules | default([])) + (_ufw_peer_rules | default([])) }}"
+
+  roles:
+    - role: ufw
+    - role: keepalived
+    - role: mfa
+    #- role: sshd
+    - role: rsyslog
+    - role: chrony
+    - role: fail2ban

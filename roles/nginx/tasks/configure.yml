@@ -1,0 +1,75 @@
+---
+- name: Create Config Directory
+  ansible.builtin.file:
+    state: directory
+    path: "{{ nginx_config_dir }}"
+
+- name: Copy main nginx config
+  ansible.builtin.template:
+    src: "nginx.conf.j2"
+    dest: "{{ nginx_config_dir }}/nginx.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: reload nginx
+
+- name: Synchronize config directories
+  ansible.posix.synchronize:
+    src: "{{ nginx_directory }}/{{ item }}"
+    dest: "{{ nginx_config_dir }}"
+    owner: no
+    group: no
+    recursive: yes
+    delete: yes
+  notify: reload nginx
+  loop: "{{ nginx_config_dirs | default([]) }}"
+
+- name: nginx sites-enabled
+  block:
+    - name: Create site directories
+      ansible.builtin.file:
+        state: directory
+        path: "{{ item }}"
+      loop:
+        - "{{ nginx_sites_available_path }}"
+        - "{{ nginx_sites_enabled_path }}"
+
+    - name: Ensure active sites are symlinked
+      ansible.builtin.file:
+        src: "{{ nginx_sites_available_path }}/{{ item }}"
+        dest: "{{ nginx_sites_enabled_path }}/{{ item }}"
+        state: link
+      loop: "{{ nginx_sites }}"
+
+    - name: Get list of existing symlinks in sites-enabled
+      ansible.builtin.find:
+        paths: "{{ nginx_sites_enabled_path }}"
+        file_type: link
+      register: existing_symlinks
+
+    - name: Remove symlinks not in the active sites list
+      ansible.builtin.file:
+        path: "{{ nginx_sites_enabled_path }}/{{ item }}"
+        state: absent
+      loop: >-
+        {{ existing_symlinks.files
+           | map(attribute='path')
+           | map('basename')
+           | difference(nginx_sites) }}
+  notify: reload nginx
+  when: nginx_sites_enabled | bool
+
+- name: Verify Config
+  block:
+    - name: Validate nginx config
+      shell: nginx -c "{{ nginx_config_dir }}/nginx.conf" -t
+      register: nginx_test
+      any_errors_fatal: true
+      failed_when:
+        - nginx_test.rc != 0
+        - nginx_verify | default(true) | bool == true
+      changed_when: False
+  rescue:
+    - name: Config broken
+      fail:
+        msg: "The Nginx Config Test Failed on {{ inventory_hostname }}"

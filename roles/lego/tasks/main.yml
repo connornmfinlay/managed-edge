@@ -1,0 +1,17 @@
+---
+- import_tasks: set_facts.yml
+  tags: always
+
+- import_tasks: install.yml
+  tags:
+    - lego
+    - install
+    - lego_install
+
+- import_tasks: configure.yml
+  tags:
+    - lego
+    - config
+    - lego_config
+
+

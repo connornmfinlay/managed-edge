@@ -1,0 +1,26 @@
+# Swapping MFT01 to edge-gateway
+# Add -f 10, adding forks to command, will run faster
+---
+- name: Update VMs
+  hosts: infra_vms
+  become: true
+  gather_facts: false
+  tags: [update, maintenance]
+
+  pre_tasks:
+    - name: Set MFT01's default route to the MAGP
+      ansible.builtin.command: ip route replace default via {{ hostvars['mft01']['vlan_3041_gateway'] }}
+      changed_when: true
+      when: inventory_hostname == 'mft01'
+      tags: [update, maintenance, update-route]
+
+  roles:
+    - update
+
+  post_tasks:
+  # Swapping back to MFT Gateway
+    - name: Set MFT01's default route to the Gateway
+      ansible.builtin.command: ip route replace default via {{ hostvars['mft-gateway']['vlan_3041_ip'] }}
+      changed_when: true
+      when: inventory_hostname == 'mft01'
+      tags: [update, maintenance, update-route]

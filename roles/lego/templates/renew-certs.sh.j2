@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+main() {
+    DAYS="${1:-{{ lego_renew_days }}}"
+{% for lego_domain in lego_domains %}
+    {{ lego_script }} --http --pem --http-timeout {{ lego_http_timeout | default('300') }} --email {{ lego_domain.email }} --path {{ lego_path }} --server {{ lego_server }} \
+    --domains \
+        "{{ lego_domain.domains | join(', \\\n\t') }}" \
+    renew --renew-hook="{{ lego_deploy_script }}" --days "$DAYS"
+
+{% endfor %}
+}
+
+main "$@"

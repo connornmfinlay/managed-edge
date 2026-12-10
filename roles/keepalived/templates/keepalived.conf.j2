@@ -1,0 +1,52 @@
+global_defs {
+{% for item in keepalived_global_defs %}
+    {{ item }}
+{% endfor %}
+}
+
+{% if keepalived_check.enabled %}
+vrrp_script chk_{{ keepalived_check.name }} {
+    script "{{ keepalived_check.command }}"
+    interval {{ keepalived_check.interval }}
+    weight {{ keepalived_check.weight }}
+}
+{% endif %}
+
+vrrp_instance {{ keepalived_instance }} {
+    interface         {{ keepalived_interface }}
+    state             {{ keepalived_state }}
+    priority          {{ keepalived_priority }}
+    virtual_router_id {{ keepalived_router_id }}
+    advert_int        {{ keepalived_interval }}
+    accept
+
+{% if keepalived_unicast_peers is defined and keepalived_unicast_peers %}
+    unicast_peer {
+{% for item in keepalived_unicast_peers | sort %}
+        {{ item }}
+{% endfor %}
+    }
+{% endif %}
+
+{% if keepalived_vip is defined and keepalived_vip %}
+    virtual_ipaddress {
+{% for item in keepalived_vip %}
+        {{ item.ip }} dev {{ item.interface }}
+{% endfor %}
+    }
+{% endif %}
+
+{% if keepalived_routes is defined and keepalived_routes %}
+    virtual_routes {
+{% for item in keepalived_routes %}
+        {{ item.destination }} via {{ item.ip }} dev {{ item.interface }}
+{% endfor %}
+    }
+{% endif %}
+
+{% if keepalived_check.enabled %}
+    track_script {
+        chk_{{ keepalived_check.name }}
+    }
+{% endif %}
+}

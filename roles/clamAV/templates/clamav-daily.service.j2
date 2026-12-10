@@ -1,0 +1,6 @@
+[Unit]
+Description=Daily clamav scan
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/{{ clamav_daily_script }}

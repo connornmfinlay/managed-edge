@@ -1,0 +1,32 @@
+---
+- name: Install IPMI tool
+  ansible.builtin.package:
+    name: ipmitool
+    state: present
+  tags: install-ipmi
+
+- name: Install CheckMK agent (DNF)
+  ansible.builtin.dnf:
+    name: "{{ checkmk_server_url }}{{ checkmk_site }}/check_mk/agents/{{ checkmk_package_rpm }}"
+    state: present
+    disable_gpg_check: true
+    validate_certs: "{{ checkmk_validate_certs }}"
+  when: ansible_pkg_mgr == 'dnf'
+  tags:
+    - checkmk
+    - install
+
+- name: Install CheckMK agent (APT)
+  ansible.builtin.apt:
+    deb: "{{ checkmk_server_url }}{{ checkmk_site }}/check_mk/agents/{{ checkmk_package_deb }}"
+    state: present
+  when: ansible_pkg_mgr == 'apt'
+  tags:
+    - checkmk
+    - install
+
+- name: Register host with CheckMK server
+  ansible.builtin.include_tasks: register.yml
+  tags:
+    - checkmk
+    - register

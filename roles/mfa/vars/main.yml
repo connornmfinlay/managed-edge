@@ -1,0 +1,13 @@
+mfa_pam_so: pam_safe.so
+mfa_build_deps:
+  - python3-apt
+  - libpam-dev
+  - libcurl4
+  - libcurl4-openssl-dev
+  - autoconf
+  - pkg-config
+  - libtool
+  - make
+mfa_pam_module: "safe-auth"
+mfa_pam_source: "pam_2fa"
+mfa_build_dir: "{{ mfa_source_dest }}/{{ mfa_pam_source }}"

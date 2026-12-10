@@ -1,0 +1,44 @@
+---
+- name: stop clamav-daemon
+  ansible.builtin.service:
+    name: "{{ clamav_service }}"
+    state: stopped
+
+- name: start clamav-daemon
+  ansible.builtin.service:
+    name: "{{ clamav_service }}"
+    state: started
+
+- name: restart clamav-daemon
+  ansible.builtin.service:
+    name: "{{ clamav_service }}"
+    state: restarted
+
+- name: reload clamav-daemon
+  ansible.builtin.service:
+    name: "{{ clamav_service }}"
+    state: reloaded
+
+- name: stop clamav-freshclam
+  ansible.builtin.service:
+    name: "{{ freshclam_service }}"
+    state: stopped
+
+- name: start clamav-freshclam
+  ansible.builtin.service:
+    name: "{{ freshclam_service }}"
+    state: started
+
+- name: restart clamav-freshclam
+  ansible.builtin.service:
+    name: "{{ freshclam_service }}"
+    state: restarted
+
+- name: reload clamav-freshclam
+  ansible.builtin.service:
+    name: "{{ freshclam_service }}"
+    state: reloaded
+
+- name: reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true

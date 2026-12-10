@@ -1,0 +1,51 @@
+global_defs {
+    enable_script_security
+    script_user keepalived_script
+}
+
+{% if keepalived_check_program is defined %}
+vrrp_script chk_{{ keepalived_check_program }} {
+    script "/usr/bin/pgrep -x {{ keepalived_check_program }}"
+    interval 2
+    weight 2
+}
+{% endif %}
+
+vrrp_instance edge-gateway 
+    interface         {{ keepalived_interface }}
+    state             {{ keepalived_state }}
+    priority          {{ keepalived_priority }}
+    virtual_router_id {{ keepalived_router_id }}
+    advert_int        {{ keepalived_interval }}
+    accept
+
+{% if keepalived_unicast_peers is defined and keepalived_unicast_peers %}
+    unicast_peer {
+{% for item in keepalived_unicast_peers %}
+        {{ item }}
+{% endfor %}
+    }
+{% endif %}
+
+{% if keepalived_vip is defined and keepalived_vip %}
+    virtual_ipaddress {
+{% for item in keepalived_vip %}
+        {{ item.ip }} dev {{ item.interface }}
+{% endfor %}
+    }
+{% endif %}
+
+{% if keepalived_routes is defined and keepalived_routes %}
+    virtual_routes {
+{% for item in keepalived_routes %}
+        {{ item.destination }} via {{ item.ip }} dev {{ item.interface }}
+{% endfor %}
+    }
+{% endif %}
+
+{% if keepalived_check_program is defined %}
+    track_script {
+        chk_{{ keepalived_check_program }}
+    }
+{% endif %}
+}

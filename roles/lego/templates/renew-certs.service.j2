@@ -1,0 +1,7 @@
+[Unit]
+Description=Renew Let Encrypt Certificates
+
+[Service]
+Type=simple
+ExecStart={{ lego_renew_script }}
+WorkingDirectory={{ lego_path }}

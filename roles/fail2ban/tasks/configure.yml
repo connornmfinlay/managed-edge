@@ -1,0 +1,19 @@
+---
+- name: Deploy fail2ban default jail config
+  ansible.builtin.template:
+    src: default.conf.j2
+    dest: "{{ f2b_jail_default_file }}"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload fail2ban
+
+- name: Deploy fail2ban jail config
+  ansible.builtin.template:
+    src: jail.local.j2
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload fail2ban
+

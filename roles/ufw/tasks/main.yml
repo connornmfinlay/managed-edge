@@ -1,0 +1,12 @@
+---
+- import_tasks: install.yml
+  tags:
+    - ufw
+    - install
+    - ufw_install
+
+- import_tasks: configure.yml
+  tags:
+    - ufw
+    - config
+    - ufw_config

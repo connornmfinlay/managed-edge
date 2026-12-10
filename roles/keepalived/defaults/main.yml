@@ -1,0 +1,9 @@
+---
+keepalived_template_file: keepalived.conf.j2
+keepalived_config_file: /etc/keepalived/keepalived.conf
+keepalived_script_user: keepalived_script
+keepalived_check: 
+  enabled: no
+keepalived_global_defs:
+  - "enable_script_security"
+  - "script_user keepalived_script"

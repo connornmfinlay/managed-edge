@@ -1,0 +1,34 @@
+---
+- name: Check if lego is installed
+  ansible.builtin.stat:
+    path: "{{ lego_script }}"
+  register: lego_present
+
+- name: Download and Install lego
+  block:
+    - name: Download lego
+      ansible.builtin.get_url:
+        url: "{{ lego_url }}"
+        dest: /tmp/
+      register: lego_download
+
+    - name: Set download path
+      ansible.builtin.set_fact:
+        lego_download_path: "{{ lego_download.dest }}"
+
+    - name: extract lego binary
+      ansible.builtin.unarchive:
+        src: "{{ lego_download_path }}"
+        dest: "{{ lego_script | dirname }}"
+        remote_src: true
+        include: lego
+        owner: root
+        group: root
+        mode: '0755'
+  # NOTE: will not compare versions (only runs if lego is not present)
+  when: not lego_present.stat.exists
+
+- name: Create directory for hooks
+  ansible.builtin.file:
+    state: directory
+    path: "{{ lego_path }}/hooks"

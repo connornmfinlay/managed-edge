@@ -1,0 +1,103 @@
+global
+  log /dev/log  local0
+  log /dev/log  local1 notice
+{% if haproxy_socket is defined %}
+  stats socket {{ haproxy_socket }} mode 660 level admin expose-fd listeners
+{% endif %}
+{% if haproxy_stats_timeout is defined %}
+  stats timeout {{ haproxy_stats_timeout }}
+{% endif %}
+{% if haproxy_chroot != '' %}
+  chroot {{ haproxy_chroot }}
+{% endif %}
+  user {{ haproxy_user }}
+  group {{ haproxy_group }}
+  daemon
+
+{% for global_var in haproxy_global_vars %}
+  {{ global_var }}
+{% endfor %}
+{% if haproxy_dhparam | bool %}
+  ssl-dh-param-file {{ haproxy_dhparam_location }}
+{% endif %}
+
+defaults
+  log global
+  mode  http
+  option  httplog
+  option  dontlognull
+  timeout connect {{ haproxy_connect_timeout }}
+  timeout client {{ haproxy_client_timeout }}
+  timeout server {{ haproxy_server_timeout }}
+{% for defaults_var in haproxy_defaults_vars %}
+  {{ defaults_var }}
+{% endfor %}
+{% if ansible_facts['os_family'] == 'Debian' %}
+  errorfile 400 /etc/haproxy/errors/400.http
+  errorfile 403 /etc/haproxy/errors/403.http
+  errorfile 408 /etc/haproxy/errors/408.http
+  errorfile 500 /etc/haproxy/errors/500.http
+  errorfile 502 /etc/haproxy/errors/502.http
+  errorfile 503 /etc/haproxy/errors/503.http
+  errorfile 504 /etc/haproxy/errors/504.http
+{% endif %}
+
+{% for listen in haproxy_listens %}
+listen {{ listen.name }}
+    bind {{ listen.address }}:{{ listen.port }}
+    mode {{ listen.mode | default('tcp') }}
+{% if listen.custom_options is defined %}
+{% for custom_option in listen.custom_options %}
+    {{ custom_option }}
+{% endfor %}
+{% endif %}
+{% endfor %}
+
+{% for frontend in haproxy_frontends %}
+frontend {{ frontend.name }}
+    bind {{ frontend.address }}:{{ frontend.port }}{% if frontend.ssl is defined and frontend.ssl == true %} ssl{% endif %}{% if frontend.crts is defined and frontend.crts | length > 0 %} {% for crt in frontend.crts %} crt {{ crt }}{% endfor %}{% endif %}{% if frontend.transparent is defined and frontend.transparent == true %} transparent {% endif %}
+
+{% if frontend.default_backend is defined %}
+    default_backend {{ frontend.default_backend }}
+{% endif %}
+    mode {{ frontend.mode | default('http') }}
+{% if frontend.custom_options is defined %}
+{% for custom_option in frontend.custom_options %}
+    {{ custom_option }}
+{% endfor %}
+{% endif %}
+{% if frontend.http_requests is defined %}
+{% for http_request in frontend.http_requests %}
+    {{ http_request }}
+{% endfor %}
+{% endif %}
+{% if frontend.no_log is defined and frontend.no_log %}
+    no log
+{% endif %}
+
+{% endfor %}
+{% for backend in haproxy_backends %}
+backend {{ backend.name }}
+    balance {{ backend.balance | default(haproxy_backend_default_balance) }}
+    mode {{ backend.mode | default('http') }}
+{% if backend.custom_options is defined %}
+{% for custom_option in backend.custom_options %}
+    {{ custom_option }}
+{% endfor %}
+{% endif %}
+{% if backend.options is defined %}
+{% for option in backend.options %}
+    option {{ option }}
+{% endfor %}
+{% endif %}
+{% if backend.cookie is defined %}
+    cookie {{ backend.cookie }}
+{% endif %}
+{% for server in backend.servers %}
+{% if server.name is defined and server.address is defined %}
+    server {{ server.name }} {{ server.address }}:{{ server.port }} {% if server.options is defined %}{{ server.options | join(' ') }}{% endif %}
+
+{% endif %}
+{% endfor %}
+
+{% endfor %}

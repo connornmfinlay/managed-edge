@@ -1,0 +1,6 @@
+---
+- import_tasks: configure.yml
+  tags:
+    - sshd
+    - config
+    - sshd_config

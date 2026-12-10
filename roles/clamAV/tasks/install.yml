@@ -1,0 +1,45 @@
+---
+- name: load distrobution specific variables
+  ansible.builtin.include_vars: "{{ lookup('ansible.builtin.first_found', params) }}"
+  vars:
+    params:
+      files:
+        - '{{ansible_distribution}}.yml'
+        - default.yml
+      paths:
+        - 'vars'
+  tags: always
+
+- name: Install
+  block:
+    - name: Install extra packages
+      ansible.builtin.package: 
+        name: "{{ clamav_extra_packages }}"
+        state: present
+
+    - name: Install ClamAV
+      ansible.builtin.package: 
+        name: "{{ clamav_packages }}"
+        state: present
+      register: package_installed
+      notify: stop clamav-freshclam
+
+    - name: Flush handlers
+      meta: flush_handlers
+
+- name: initially update freshclam 
+  ansible.builtin.command: /usr/bin/freshclam
+  when: package_installed.changed
+
+- name: Remove Comment from LocalSocket
+  ansible.builtin.replace:
+    dest: "{{ clamd_conf }}"
+    regexp: '^#LocalSocket'
+    replace: 'LocalSocket'
+  ignore_errors: true
+
+- name: enable clamav service
+  ansible.builtin.service:
+    name: "{{ clamav_service }}"
+    enabled: true
+    state: started

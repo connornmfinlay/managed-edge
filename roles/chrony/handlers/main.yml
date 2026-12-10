@@ -1,0 +1,13 @@
+---
+- name: Restart chronyc
+  ansible.builtin.service:
+    name: "{{ chrony_service }}"
+    state: restarted
+
+- name: Chrony makestep
+  ansible.builtin.command:
+    cmd: chronyc -a makestep
+
+- name: Reload sources
+  ansible.builtin.command:
+    cmd: chronyc reload sources

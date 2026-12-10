@@ -1,0 +1,181 @@
+---
+all:
+  children:
+    infra_hosts:
+      hosts:
+        infra04:
+        infra05:
+
+    infra_vms:
+      children:
+        infra04_vms:
+          hosts:
+            certbot:
+            dns01:
+            nginx01:
+            mft01:
+            edge-gateway01:
+            mft-gateway:
+            vdi01:
+            core-gateway02:
+            haproxy01:
+            sum01:
+            obs-loki01:
+            obs-storage01:
+            obs-mimir01:
+            obs-grafana01:
+            wzh-idx01:
+            wzh-idx03:
+            wzh-mgr01:
+            wzh-wrkr02:
+            wzh-wrkr04:
+        infra05:
+          hosts:
+            ansible01:
+            checkmk01:
+            msa-nfs01:
+            nginx02:
+            portal01:
+            sec01:
+            support01:
+            hpcsys-snipeit02:
+            os-maas01:
+            vdi02:
+            edge-gateway02:
+            core-gateway01:
+            maas01:
+            alloy01:
+            wzh-idx02:
+            wzh-idx04:
+            wzh-wrkr01:
+            wzh-wrkr03:
+            wzh-wrkr05:
+            
+    vdi:
+      hosts:
+        vdi01:
+        vdi02:
+
+    haproxy:
+      hosts:
+        haproxy01:
+        haproxy02:
+
+    nginx:
+      hosts:
+        nginx01:
+        nginx02:
+
+    ssh_gateways:
+      children:
+        edge_gateway:
+          hosts:
+            edge-gateway01:
+            edge-gateway02:
+        core_gateway:
+          hosts:
+            core-gateway01:
+            core-gateway02:
+        exp-gws:
+          hosts:
+            experimental-gateway01:
+            experimental-gateway02:
+
+    letsencrypt:
+      children:
+        lego_targets:
+          children:
+            haproxy:
+          hosts:
+            mft01:
+
+    maas:
+      hosts:
+        maas01:
+        os-maas01:
+
+    ipaclients:
+      children:
+        nginx:
+        haproxy:
+      hosts:
+        edge-gateway01:
+        edge-gateway02:
+        dns01:
+        checkmk01:
+        obs-storage01:
+        obs-grafana01:
+        obs-mimir01:
+        obs-loki01:
+        wazuh01:
+        core-gateway01:
+        core-gateway02:
+        ansible01:
+        support01:
+        support02:
+        mft-gateway:
+        mft01:
+        os-maas01:
+        maas01:
+    
+    dns:
+      hosts:
+        dns01:
+
+    monitoring:
+      hosts:
+        obs-grafana01:
+        obs-mimir01:
+        obs-loki01:
+        checkmk01:
+        alloy01:
+
+    security:
+      hosts:
+        wazuh01:
+        sec01:
+
+    storage:
+      hosts:
+        obs-storage01:
+        msa-nfs01:
+
+    mft:
+      children:
+        serv_u:
+          hosts:
+            mft01:
+        serv_u_gateway:
+          hosts:
+            mft-gateway:
+
+    nginx_dev:
+      hosts:
+        nginx-dev:
+          ansible_host: <hidden>
+
+    obs: #needed, these hosts use V3034
+      hosts:
+        obs-grafana01:
+        obs-mimir01:
+        obs-loki01:
+        alloy01:
+
+    wazuh:
+      hosts:
+        wzh-idx01:
+        wzh-idx03:
+        wzh-mgr01:
+        wzh-wrkr02:
+        wzh-wrkr04:
+        wzh-idx02:
+        wzh-idx04:
+        wzh-wrkr01:
+        wzh-wrkr03:
+        wzh-wrkr05:
+    
+    alloy:
+      hosts:
+        alloy01:
+        checkmk01:
+        obs-mimir01:

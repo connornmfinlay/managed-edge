@@ -1,0 +1,6 @@
+---
+- name: DNF | Update cache & upgrade packages
+  ansible.builtin.dnf:
+    name: "*"
+    update_cache: "{{ update_pkg_cache }}"
+    state: latest

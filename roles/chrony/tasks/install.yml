@@ -1,0 +1,10 @@
+---
+- name: Ensure Chrony is Insalled
+  ansible.builtin.package:
+    name: "{{ chrony_package }}"
+    state: present
+
+- name: Enable Chrony
+  ansible.builtin.service:
+    name: "{{ chrony_service }}"
+    enabled: true

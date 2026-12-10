@@ -1,0 +1,25 @@
+---
+- name: Copy the safe token URL file
+  copy:
+    content: |
+      {{ mfa_pam_url }}
+    dest: "{{ mfa_url_loc }}"
+    mode: '0600'
+  notify: Restart sshd
+
+- name: Deploy safe-auth PAM configuration
+  ansible.builtin.template:
+    src: "{{ mfa_pam_module }}.j2"
+    dest: "{{ mfa_pam_dir }}/{{ mfa_pam_module }}"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart sshd
+
+- name: Replace sshd common-auth with safe-auth
+  ansible.builtin.lineinfile:
+    path: "{{ mfa_pam_dir }}/sshd"
+    regexp: '^@include common-auth'
+    line: '@include {{ mfa_pam_module }}'
+  notify: Restart sshd
+

@@ -1,0 +1,12 @@
+---
+- import_tasks: install.yml
+  tags:
+    - mfa
+    - install
+    - mfa_install
+
+- import_tasks: configure.yml
+  tags:
+    - mfa
+    - config
+    - mfa_config

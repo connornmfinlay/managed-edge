@@ -1,0 +1,12 @@
+clamav_packages:
+  - clamav
+  - clamav-daemon
+
+clamav_service: clamav-daemon
+freshclam_service: clamav-freshclam
+freshclam_log: /var/log/clamav/freshclam.log
+
+clamav_user: clamav
+clamav_group: clamav
+
+clamd_conf: /etc/clamav/clamd.conf

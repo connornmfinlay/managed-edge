@@ -1,0 +1,32 @@
+---
+- name: make sure path exists
+  ansible.builtin.file:
+    path: "{{ freshclam_log }}"
+    mode: 0660
+    owner: "{{ clamav_user }}"
+    group: "{{ clamav_group }}"
+
+- name: push clamAV Weekly Scan script
+  ansible.builtin.copy:
+    src: "{{ clamav_weekly_script }}"
+    dest: "/usr/local/bin/{{ clamav_weekly_script }}"
+    mode: "0700"
+
+- name: push clamAV Daily Scan script
+  ansible.builtin.copy:
+    src: "{{ clamav_daily_script }}"
+    dest: "/usr/local/bin/{{ clamav_daily_script }}"
+    mode: "0700"
+
+- name: push clamav-scan.conf
+  ansible.builtin.copy:
+    src: clamav-scan.conf
+    dest: /etc/clamav-scan.conf
+
+- name: Systemd Setup
+  ansible.builtin.include_tasks: systemd.yml
+  loop:
+    - clamav-daily
+    - clamav-weekly
+    - freshclam
+

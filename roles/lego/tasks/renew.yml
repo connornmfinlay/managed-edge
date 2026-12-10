@@ -1,0 +1,33 @@
+---
+- name: Deploy renewal files
+  block:
+    - name: Deploy systemd timer
+      ansible.builtin.template:
+        src: renew-certs.timer.j2
+        dest: /etc/systemd/system/cert-renew.timer
+
+    - name: Deploy systemd service
+      ansible.builtin.template:
+        src: renew-certs.service.j2
+        dest: /etc/systemd/system/cert-renew.service
+
+    - name: Deploy renewal script
+      ansible.builtin.template:
+        src: renew-certs.sh.j2
+        dest: "{{ lego_renew_script }}"
+        mode: '0744'
+      register: script_template
+
+    - name: Deploy hook script
+      ansible.builtin.template:
+        src: deploy-hook.sh.j2
+        dest: "{{ lego_deploy_script }}"
+        mode: '0744'
+      
+- name: Systemd Units
+  block:
+    - name: Setup systemd timer
+      ansible.builtin.systemd:
+        name: cert-renew.timer
+        state: started
+        enabled: true

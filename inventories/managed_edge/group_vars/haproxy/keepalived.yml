@@ -1,0 +1,20 @@
+---
+# Keepalived
+# Ranges & IPs
+web_addr: <hidden>/27
+data_gov_scot: <hidden>/27
+keepalived_gateway: <hidden>
+
+# Config file
+keepalived_interface: enp6s0
+keepalived_vip_interface: enp5s0
+keepalived_router_id: 52
+keepalived_interval: 1
+keepalived_check_program: haproxy
+keepalived_vip:
+  - { ip: "{{ web_addr }}", interface: "{{ keepalived_vip_interface }}" }
+  - { ip: "{{ data_gov_scot }}", interface: "{{ keepalived_vip_interface }}" }
+keepalived_routes:
+  - { destination: default, ip: "{{ keepalived_gateway }}", interface: "{{ keepalived_vip_interface }}" }
+keepalived_template_file: haproxy.j2
+keepalived_config_file: /etc/keepalived/keepalived.conf

@@ -1,0 +1,10 @@
+---
+- name: Restart keepalived
+  ansible.builtin.service:
+    name: "{{ keepalived_service }}"
+    state: restarted
+
+- name: Reload keepalived
+  ansible.builtin.service:
+    name: "{{ keepalived_service }}"
+    state: reloaded

@@ -1,0 +1,18 @@
+nginx_directory: nginx
+nginx_config_dirs:
+  - conf.d
+  - sites-available
+nginx_sites_enabled: true
+nginx_sites:
+  - catalogue.example.org.conf
+  - data.gov.scot.conf
+  - shiny.data.gov.scot.conf
+  - vdi.example.org.conf
+  - notebook.example.org.conf
+  - oot.example.org.conf
+  - portal.example.org.conf
+  - projects.example.org.conf
+  - puma2-web.example.org.conf
+  - registry.example.org.conf
+  - status.example.org.conf
+  - turnip.example.org.conf

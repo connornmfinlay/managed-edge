@@ -1,0 +1,15 @@
+clamav_packages:
+  - clamav
+  - clamd
+  - clamav-update
+
+clamav_service: clamd@scan
+freshclam_log: /var/log/clamd.scan
+
+clamav_user: clamscan
+clamav_group: virusgroup
+
+clamav_extra_packages: 
+  - epel-release
+
+clamd_conf: /etc/clamd.d/scan.conf

@@ -1,0 +1,32 @@
+---
+# UFW
+# Ranges & IPs
+ufw_support_services: <hidden>/26
+ufw_checkmk: <hidden>/32
+ufw_wazuh: <hidden>/32
+ufw_grafana: <hidden>/32
+ufw_mimir: <hidden>/32
+acf_firewall: <hidden>/32
+ufw_gpu: <hidden>/23
+
+# Rules
+outgoing_policy: deny
+incoming_policy: deny
+
+ufw_rules:
+  - { rule: allow, port: 22, proto: tcp, from_ip: "{{ ufw_support_services }}", comment: "Allow SSH in from Support Services"}
+  - { rule: deny, from_ip: 127.0.0.0/8, comment: "Deny all loopback traffic"}
+  - { rule: deny, proto: ipv6, comment: "Deny All Inbound IPV6 Traffic"}
+  - { rule: allow, port: 80, proto: tcp, from_ip: 0.0.0.0/0, comment: "Allow HTTP"}
+  - { rule: allow, port: 443, proto: tcp, from_ip: 0.0.0.0/0, comment: "Allow HTTPS"}
+  - { rule: allow, port: 6556, proto: tcp, from_ip: "{{ ufw_checkmk }}", comment: "Allow CheckMK"}
+  - { rule: allow, port: 9999, proto: tcp, src: "{{ ufw_gpu }}", comment: "Allow from GPU nodes"}
+  - { rule: allow, port: 9999, proto: tcp, dest: "{{ ufw_gpu }}", direction: out, comment: "Allow to GPU nodes"}
+  - { rule: allow, port: 9927, proto: tcp, to_ip: "{{ ufw_checkmk }}", direction: out, comment: "alloy -> nagios exporter scrape"}
+  - { rule: allow, port: 9009, proto: tcp, to_ip: "{{ ufw_mimir }}", direction: out, comment: "alloy -> mimir remote_write"}
+  - { rule: allow, port: 123, proto: udp, to_ip: 0.0.0.0/0, direction: out, comment: "Allow NTP"}
+  - { rule: allow, port: 443, proto: tcp, to_ip: 0.0.0.0/0, direction: out, comment: "Allow HTTPS"}
+  - { rule: allow, port: 80, proto: tcp, to_ip: 0.0.0.0/0, direction: out, comment: "Allow HTTP"}
+  - { rule: allow, port: 53, to_ip: 0.0.0.0/0, direction: out, comment: "Allow outward DNS"}
+  - { rule: allow, port: 1514:1515, proto: tcp, to_ip: "{{ ufw_wazuh }}", direction: out, comment: "Allow to Wazuh"}
+  - { rule: allow, to_ip: "{{ acf_firewall }}", direction: out, comment: "Allow all to firewall"}

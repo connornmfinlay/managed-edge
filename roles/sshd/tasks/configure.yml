@@ -1,0 +1,68 @@
+---
+- name: Load a variable file based on the OS type, or a default if not found. Using free-form to specify the file.
+  ansible.builtin.include_vars: "{{ lookup('ansible.builtin.first_found', params) }}"
+  vars:
+    params:
+      files:
+        - '{{ansible_distribution}}.yml'
+        - '{{ansible_os_family}}.yml'
+        - default.yml
+      paths:
+        - 'vars'
+
+- name: ensure extra config will be used
+  ansible.builtin.lineinfile:
+    path: "{{ sshd_config_path }}"
+    line: Include /etc/ssh/sshd_config.d/*.conf
+    state: present
+
+- name: sshd banner
+  block:
+    - name: Copy banner file
+      ansible.builtin.copy:
+        src: "{{ sshd_banner.file }}"
+        dest: "{{ sshd_banner.path }}"
+        mode: '0600'
+      when: sshd_banner.content is undefined
+
+    - name: Create banner from variable
+      ansible.builtin.copy:
+        content: "{{ sshd_banner.content }}"
+        dest: "{{ sshd_banner.path }}"
+        mode: '0600'
+      when: sshd_banner.file is undefined
+
+    - name: Deploy Banner Config
+      ansible.builtin.copy:
+        content: |
+          Banner {{ sshd_banner.path }}
+        dest: "{{ sshd_config_path }}.d/00-banner.conf"
+        validate: /usr/sbin/sshd -T -f %s
+  notify: Reload sshd
+  when: sshd_banner is defined
+
+- name: Set sshd cofig permissions
+  ansible.builtin.file:
+    path: "{{ sshd_config_path }}"
+    owner: root
+    group: root
+    mode: '0600'
+
+- name: Deploy sshd_config
+  ansible.builtin.blockinfile:
+    block: "{{ lookup('ansible.builtin.template', 'sshd_config_block.j2') }}"
+    path: "{{ sshd_config_path }}"
+    backup: yes
+    validate: /usr/sbin/sshd -T -f %s
+    prepend_newline: true
+  notify: Reload sshd
+
+- name: Deploy sshd match blocks
+  ansible.builtin.template:
+    src: sshd_config_match.j2
+    dest: "{{ sshd_config_path }}.d/10-match.conf"
+    validate: /usr/sbin/sshd -T -f %s
+    owner: root
+    group: root
+    mode: '0600'
+  notify: Reload sshd

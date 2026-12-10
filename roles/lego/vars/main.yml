@@ -1,0 +1,4 @@
+lego_version: v4.27.0
+lego_url: "https://github.com/go-acme/lego/releases/download/{{ lego_version }}/lego_{{ lego_version }}_linux_amd64.tar.gz"
+lego_staging_server: "https://acme-staging-v02.api.letsencrypt.org/directory"
+lego_production_server: "https://acme-v02.api.letsencrypt.org/directory"

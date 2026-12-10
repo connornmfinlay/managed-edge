@@ -1,0 +1,13 @@
+ipaclient_domain: auth.example.org
+ipaclient_realm: AUTH.example.org
+ipaclient_mkhomedir: yes
+ipaadmin_principal: admin
+ipaclient_no_dns_lookup: yes
+
+ipaclient_force_join: yes
+ipaclient_allow_repair: yes
+
+ipaclient_servers:
+  - acf-auth01.auth.example.org
+  - acf-auth02.auth.example.org
+  - acf-auth03.auth.example.org

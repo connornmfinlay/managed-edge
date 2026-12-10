@@ -1,0 +1,65 @@
+---
+- name: Gather installed package facts
+  ansible.builtin.package_facts:
+    manager: auto
+
+- name: Set agent presence
+  ansible.builtin.set_fact:
+    checkmk_agent_present: "{{ checkmk_agent_pkg in ansible_facts.packages }}"
+
+- name: Set installed agent version (APT)
+  ansible.builtin.set_fact:
+    checkmk_agent_installed_version: >-
+      {{ ansible_facts.packages[checkmk_agent_pkg][0].version }}
+  when:
+    - checkmk_agent_present | bool
+    - ansible_pkg_mgr == 'apt'
+
+- name: Set installed agent version (DNF)
+  ansible.builtin.set_fact:
+    checkmk_agent_installed_version: >-
+      {{ ansible_facts.packages[checkmk_agent_pkg][0].version }}-{{
+         ansible_facts.packages[checkmk_agent_pkg][0].release }}
+  when:
+    - checkmk_agent_present | bool
+    - ansible_pkg_mgr == 'dnf'
+
+- name: Decide whether agent should be removed
+  ansible.builtin.set_fact:
+    checkmk_should_remove: >-
+      {{ checkmk_agent_present and
+         checkmk_agent_installed_version | default('') is
+           version(checkmk_agent_version, '<') }}
+
+- name: Report evaluation
+  ansible.builtin.debug:
+    msg:
+      - "present:    {{ checkmk_agent_present }}"
+      - "installed:  {{ checkmk_agent_installed_version | default('n/a') }}"
+      - "expected:   {{ checkmk_agent_version }}"
+      - "remove:     {{ checkmk_should_remove }}"
+
+- name: Remove outdated agent
+  when:
+    - checkmk_should_remove | bool
+    - checkmk_cleanup_enabled | bool
+  block:
+    - name: Remove CheckMK agent package (APT)
+      ansible.builtin.apt:
+        name: "{{ checkmk_agent_pkg }}"
+        state: absent
+        purge: "{{ checkmk_purge_on_remove }}"
+      when: ansible_pkg_mgr == 'apt'
+
+    - name: Remove CheckMK agent package (DNF)
+      ansible.builtin.dnf:
+        name: "{{ checkmk_agent_pkg }}"
+        state: absent
+      when: ansible_pkg_mgr == 'dnf'
+
+    - name: Remove leftover agent state directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop: "{{ checkmk_cleanup_paths }}"
+      when: checkmk_purge_on_remove | bool

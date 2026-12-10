@@ -1,0 +1,7 @@
+---
+- name: Set facts for lego certificate
+  ansible.builtin.set_fact:
+    lego_path: >-
+      {{ (lego_custom_path | default(lego_path)) ~ ('-staging' if (lego_dry_run | bool) else '') }}
+    lego_server: >-
+      {{ lego_production_server if not (lego_dry_run | bool) else lego_staging_server }}

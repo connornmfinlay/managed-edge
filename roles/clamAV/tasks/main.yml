@@ -1,0 +1,12 @@
+---
+- import_tasks: install.yml
+  tags:
+    - clamav
+    - install
+    - clamav_install
+
+- import_tasks: configure.yml
+  tags:
+    - clamav
+    - config
+    - clamav_config

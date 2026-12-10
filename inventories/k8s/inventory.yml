@@ -1,0 +1,181 @@
+---
+all:
+  children:
+    k8s:
+      hosts:
+        k8s-gpu01:
+        k8s-gpu05:
+        k8s-gpu09:
+        k8s-gpu10:
+        k8s-gpu11:
+        k8s-gpu12:
+        k8s-gpu13:
+        k8s-gpu14:
+        k8s-gpu15: 
+        k8s-gpu16:
+        k8s-gpu17:
+        k8s-gpu18:
+        k8s-gpu19:
+        k8s-gpu20:
+        k8s-gpu22:
+        k8s-gpu23:
+        k8s-gpu24:
+        k8s-gpu25:
+        k8s-gpu26:
+        k8s-gpu27-1:
+        k8s-gpu27-2:
+        k8s-gpu28-1:
+        k8s-gpu28-2:
+        k8s-gpu29:
+        k8s-gpu30:
+        k8s-gpu31:
+        k8s-gpu33-1:
+        k8s-gpu33-2:
+        k8s-gpu34-1:
+        k8s-gpu34-2:
+        k8s-gpu36:
+        k8s-gpu37:
+        k8s-gpu39-1:
+        k8s-gpu39-2:
+        k8s-gpu40-1:
+        k8s-gpu40-2:
+        k8s-gpu41:
+        k8s-gpu44-1:
+        k8s-gpu44-2:
+        k8s-gpu45-1:
+        k8s-gpu45-2:
+        k8s-gpu46:
+        k8s-gpu47:
+        k8s-gpu49-1:
+        k8s-gpu49-2:
+        k8s-gpu50-1:
+        k8s-gpu50-2:
+        k8s-gpu52:
+        k8s-gpu53:
+        k8s-gpu54:
+        k8s-gpu55:
+        k8s-gpu56:
+        k8s-gpu57:
+        k8s-gpu58:
+        k8s-gpu59:
+        k8s-gpu60:
+        k8s-gpu76:
+        k8s-gpu77:
+        k8s-gpu78:
+        k8s-gpu79:
+        k8s-gpu80:
+        k8s-gpu81:
+        k8s-gpu82:
+        k8s-gpu83:
+        k8s-gpu84:
+        k8s-gpu85:
+        k8s-mgmt01:
+        k8s-mgmt02:
+        k8s-mgmt03:
+        k8s-cpu01:
+        k8s-cpu02:
+        k8s-cpu03:
+        k8s-cpu04:
+
+    test:
+      hosts:
+        k8s-gpu01:
+
+    mgmt:
+      hosts:
+        k8s-mgmt01:
+        k8s-mgmt02:
+        k8s-mgmt03:
+
+    h200:
+      hosts:
+        #k8s-gpu51: isc
+        k8s-gpu52:
+        k8s-gpu53:
+        k8s-gpu54:
+        k8s-gpu55:
+        k8s-gpu56:
+        k8s-gpu57:
+        k8s-gpu58:
+        k8s-gpu59:
+        k8s-gpu60:
+
+    h100:
+      hosts:
+        k8s-gpu22:
+        k8s-gpu23:
+        k8s-gpu24:
+        k8s-gpu26:
+        k8s-gpu29:
+        k8s-gpu30:
+        k8s-gpu31:
+        k8s-gpu36:
+        k8s-gpu37:
+        k8s-gpu41:
+        k8s-gpu46:
+        k8s-gpu47:
+        k8s-gpu76:
+        k8s-gpu77:
+        k8s-gpu78:
+        k8s-gpu79:
+        k8s-gpu80:
+        k8s-gpu81:
+        k8s-gpu82:
+        k8s-gpu83:
+        k8s-gpu84:
+        k8s-gpu85:
+
+
+    a100_4gpu:
+      hosts:
+        k8s-gpu27-1:
+        k8s-gpu27-2:
+        k8s-gpu28-1:
+        k8s-gpu28-2:
+        k8s-gpu33-1:
+        k8s-gpu33-2:
+        k8s-gpu34-1:
+        k8s-gpu34-2:
+        k8s-gpu39-1:
+        k8s-gpu39-2:
+        k8s-gpu40-1:
+        k8s-gpu40-2:
+        k8s-gpu44-1:
+        k8s-gpu44-2:
+        k8s-gpu45-1:
+        k8s-gpu45-2:
+        k8s-gpu49-1:
+        k8s-gpu49-2:
+        k8s-gpu50-1:
+        k8s-gpu50-2:
+
+    a100_8gpu:
+      hosts:
+        k8s-gpu05:
+        k8s-gpu08:
+        k8s-gpu09:
+        k8s-gpu10:
+        k8s-gpu11:
+        k8s-gpu12:
+        k8s-gpu13:
+        k8s-gpu14:
+        k8s-gpu15:
+        k8s-gpu16:
+        k8s-gpu17:
+        k8s-gpu18:
+        k8s-gpu19:
+        k8s-gpu20:
+        k8s-gpu25:
+
+    cpu:
+      hosts:
+        k8s-cpu01:
+        k8s-cpu02:
+        k8s-cpu03:
+        k8s-cpu04:
+
+#amd:
+#k8s-gpu61:
+#k8s-gpu62:
+#k8s-gpu63:
+#k8s-gpu64

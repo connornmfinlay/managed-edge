@@ -1,0 +1,10 @@
+---
+- name: Restart haproxy
+  ansible.builtin.service:
+    name: "{{ haproxy_service }}"
+    state: restarted
+
+- name: Reload haproxy
+  ansible.builtin.service:
+    name: "{{ haproxy_service }}"
+    state: reloaded

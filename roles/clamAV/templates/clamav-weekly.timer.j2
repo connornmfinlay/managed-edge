@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly clamav scan
+
+[Timer]
+OnCalendar={{ clamav_weekly_timer }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

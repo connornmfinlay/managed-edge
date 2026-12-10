@@ -1,0 +1,3 @@
+haproxy_peer_src_ip: <hidden>
+keepalived_state: MASTER
+keepalived_priority: "{{ (keepalived_state == 'MASTER') | ternary(101, 100) }}"

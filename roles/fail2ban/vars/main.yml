@@ -1,0 +1,10 @@
+f2b_package: fail2ban
+f2b_jail_local_file: /etc/fail2ban/jail.local
+f2b_jail_default_file: /etc/fail2ban/jail.d/default.conf
+f2b_jail_default:
+  backend: auto
+  banaction: nftables[type=multiport]
+  allowipv6: 'no'
+  bantime: 600
+  findtime: 600
+  maxretry: 10

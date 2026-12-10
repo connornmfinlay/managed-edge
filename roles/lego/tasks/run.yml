@@ -1,0 +1,21 @@
+---
+- name: Check if certificate exists
+  block:
+    - name: Checking certificate for {{ cert.name | default(cert.domains[0]) }}
+      ansible.builtin.set_fact:
+        _missing_certs: >-
+          {{ [cert] if cert.domains[0] not in existing_certs else [] }}
+
+    - name: Obtain certificate for {{ cert.name | default(cert.domains[0]) }}
+      ansible.builtin.shell: >-
+        "{{ lego_script }}"
+        --email {{ cert.email | default(lego_admin_email) }}
+        --accept-tos
+        --server {{ lego_server }}
+        --path {{ lego_path }}
+        --domains {{ cert.domains | join(',') }}
+        --http
+        --pem
+        {% if lego_timeout is defined %} --http-timeout {{ lego_http_timeout }} {% endif %}
+        run
+      when: _missing_certs | length > 0

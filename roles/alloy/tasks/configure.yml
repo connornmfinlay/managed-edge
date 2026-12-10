@@ -1,0 +1,25 @@
+---
+- name: Ensure /etc/alloy exists
+  ansible.builtin.file:
+    path: /etc/alloy
+    state: directory
+    owner: root
+    group: alloy
+    mode: '0750'
+
+- name: Deploy Alloy configuration
+  ansible.builtin.template:
+    src: config.alloy.j2
+    dest: /etc/alloy/config.alloy
+    owner: root
+    group: alloy
+    mode: '0640'
+    validate: "alloy fmt %s"
+  notify: Restart alloy
+
+- name: Ensure Alloy is started and enabled
+  ansible.builtin.systemd:
+    name: alloy
+    state: started
+    enabled: true
+    daemon_reload: false

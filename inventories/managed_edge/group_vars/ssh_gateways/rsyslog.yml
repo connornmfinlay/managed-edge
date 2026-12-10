@@ -1,0 +1,21 @@
+ssh_combined_log: "/var/log/ssh-gateway.log"
+
+f2b_log_ssh: "{{ ssh_combined_log }}"
+logrotate_log_placeholder: "{{ ssh_combined_log }}"
+
+rsyslog_enable_udp: false
+rsyslog_enable_tcp: true
+
+rsyslog_rules:
+  - name: sshd
+    stop_processing: false
+    matches:
+      - var: "programname"
+        operator: "=="
+        value: "sshd"
+    files:
+      - path: "{{ ssh_combined_log }}"
+    forwards:
+      - target: "{{ gateway_rsyslog_targets }}"
+        port: "514"
+        protocol: "tcp"

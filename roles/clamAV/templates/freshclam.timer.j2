@@ -1,0 +1,9 @@
+[Unit]
+Description=Freshclam update
+
+[Timer]
+OnCalendar={{ freshclam_timer }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

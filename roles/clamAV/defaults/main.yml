@@ -1,0 +1,7 @@
+clamav_extra_packages: []
+clamav_daily_timer: "Mon..Fri 00:00"
+clamav_weekly_timer: "Sat 00:00"
+clamav_daily_script: "clamAV-Daily.sh"
+clamav_weekly_script: "clamAV-Weekly.sh"
+freshclam_timer: "hourly"
+freshclam_script: "/usr/bin/freshclam --quiet"

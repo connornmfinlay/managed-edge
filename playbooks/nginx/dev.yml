@@ -1,0 +1,90 @@
+---
+- name: Deploy nginx config
+  hosts: nginx_dev
+  become: true
+  gather_facts: true
+  vars:
+    ssh_user: "{{ nginx_sync_user | default('hpcsys') }}"
+    ssh_key: "~/.ssh/nginx-deploy.key"
+
+  pre_tasks:
+    - name: Generate vars
+      tags: [ufw, ufw_config, config]
+      block:
+        # This will intentionally fail if the keepalived_peer_src_ip is not defined for each haproxy server
+        # variable name should change eventualy
+        - name: Build list of haproxy server IPs for firewall config
+          run_once: true
+          delegate_to: localhost
+          ansible.builtin.set_fact: 
+            haproxy_server_ips: >-
+              {{ groups['haproxy'] 
+                | map('extract', hostvars, 'haproxy_peer_src_ip')
+                | list }}
+
+        - name: Generate UFW peer rules
+          vars:
+            nginx_ports: [80]
+          run_once: true
+          delegate_to: localhost
+          ansible.builtin.set_fact:
+            _ufw_peer_rules: >-
+              {{ _ufw_peer_rules | default([]) + [
+                {
+                  'rule': 'allow',
+                  'from_ip': item.0,
+                  'port': item.1,
+                  'comment': 'Allow incoming traffic from other haproxy servers'
+                }
+              ] }}
+          loop: "{{ haproxy_server_ips | product(nginx_ports) | list }}"
+
+        - name: Final UFW rules = base + peer rules
+          delegate_to: localhost
+          ansible.builtin.set_fact:
+            ufw_rules: "{{ (ufw_rules | default([])) + (_ufw_peer_rules | default([])) }}"
+
+    - name: rsync Setup
+      tags: [nginx, nginx_config, config]
+      block:
+        - name: Create ssh key to use for nginx deployment
+          community.crypto.openssh_keypair:
+            path: "{{ ssh_key }}"
+            type: ed25519
+            comment: "nginx cofig deployment"
+          delegate_to: localhost
+          become: false
+          register: ssh_keygen
+
+        - name: Deploy key to target servers
+          ansible.posix.authorized_key:
+            user: "{{ ssh_user }}"
+            state: present
+            key: "{{ ssh_keygen.public_key }}"
+            comment: "nginx cofig deployment"
+
+        - name: Install rsync
+          ansible.builtin.package:
+            name: rsync
+            state: present
+
+        - name: Find the path for the 'rsync' executable
+          ansible.builtin.command: which rsync
+          register: rsync_path
+          changed_when: false
+          check_mode: false
+          failed_when: rsync_path.rc != 0
+
+        - name: Setup sudo rules
+          ansible.builtin.copy:
+            content: |
+              {{ ssh_user }} ALL=(root) NOPASSWD: {{ rsync_path.stdout }}
+            dest: /etc/sudoers.d/nginx-rsync
+            validate: /usr/sbin/visudo -csf %s
+          when: ssh_user != 'root'
+
+  roles:
+    # ufw is not currently active on the nginx server (it probably should be)
+    # pre_tasks above are for when the firewall has been enabled
+    #- role: ufw
+    - role: nginx

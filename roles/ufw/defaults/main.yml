@@ -1,0 +1,7 @@
+incoming_policy: deny
+outgoing_policy: allow
+routing_policy: deny
+
+ufw_rules: []
+ufw_state: "{{ (ufw_rules | length > 0) | ternary('enabled', 'disabled') }}"
+ufw_reset_first: false

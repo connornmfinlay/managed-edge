@@ -1,0 +1,48 @@
+---
+- name: Fix for Copy Fail (CVE-2026-31431)
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Prevent algif_aead from loading
+      ansible.builtin.copy:
+        dest: /etc/modprobe.d/disable-algif.conf
+        content: |
+          install af_alg /bin/false
+          install algif_aead /bin/false
+
+    - name: Unload algif_aead module
+      ansible.builtin.shell: rmmod algif_aead 2>/dev/null || true 
+      changed_when: false
+
+    - name: Remove fix
+      ansible.builtin.file:
+        state: absent
+        path: /etc/modprobe.d/disable-algif.conf
+      when: remove_fix | default(False) | bool
+
+    - name: Check dmesg for PF_ALG message
+      tags: dmesg
+      command: dmesg
+      register: dmesg_output
+      changed_when: false
+
+    - name: Report if PF_ALG message is present
+      tags: dmesg
+      debug:
+        msg: "PF_ALG protocol family is registered (Possible attempt to exploit)"
+      when: "'NET: Registered PF_ALG protocol family' in dmesg_output.stdout"
+
+    - name: Report successful exploit
+      tags: dmesg
+      debug:
+        msg: "Sign of successful exploit present"
+      when: "'alg: No test for authencesn(hmac(sha256),cbc(aes)) (authencesn(hmac(sha256-generic),cbc-aes-aesni))' in dmesg_output.stdout"
+
+    - name: Report successful exploit
+      tags: dmesg
+      debug:
+        msg: "Sign of successful exploit present"
+      when: '"process ''su'' launched ''/bin/sh'' with NULL argv: empty string added" in dmesg_output.stdout'
+

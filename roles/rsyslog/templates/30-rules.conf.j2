@@ -1,0 +1,54 @@
+{% for rule in rsyslog_rules | default([]) %}
+############################
+# Rule: {{ rule.name }}
+############################
+
+{% if rule.matches is defined %}
+if (
+  {%- for m in rule.matches -%}
+    ${{ m.var }} {{ m.operator }} "{{ m.value }}"
+    {%- if not loop.last %} and {% endif -%}
+  {%- endfor -%}
+) then {
+{% endif %}
+
+{% for file in rule.files | default([]) %}
+action(
+    type="omfile"
+    file="{{ file.path }}"
+{% if file.create_dirs | default(false) %}
+    createDirs="on"
+{% endif %}
+)
+{% endfor %}
+
+{% for forward in rule.forwards | default([]) %}
+if ($fromhost-ip == "127.0.0.1" or $fromhost == "localhost") then {
+{% if forward.target is iterable and forward.target is not string %}
+{% for t in forward.target | sort %}
+    action(
+        type="omfwd"
+        target="{{ t }}"
+        port="{{ forward.port }}"
+        protocol="{{ forward.protocol }}"
+        queue.type="linkedlist"
+    )
+{% endfor %}
+{% else %}
+    action(
+        type="omfwd"
+        target="{{ forward.target }}"
+        port="{{ forward.port }}"
+        protocol="{{ forward.protocol }}"
+        queue.type="linkedlist"
+    )
+{% endif %}
+{% endfor %}
+}
+{% if rule.stop_processing | default(false) %}
+stop
+{% endif %}
+{% if rule.matches is defined %}
+}
+{% endif %}
+{% endfor %}

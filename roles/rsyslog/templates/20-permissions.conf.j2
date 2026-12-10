@@ -1,0 +1,12 @@
+#
+# Overwrite the default permissions for all log files.
+#
+{% if rsyslog_set_permissions %}
+$FileOwner {{ rsyslog_user }}
+$FileGroup {{ rsyslog_group }}
+$FileCreateMode {{ rsyslog_file_mode }}
+$DirCreateMode {{ rsyslog_dir_mode }}
+$Umask {{ rsyslog_umask }}
+$PrivDropToUser {{ rsyslog_privdrop_user }}
+$PrivDropToGroup {{ rsyslog_privdrop_group }}
+{% endif %}

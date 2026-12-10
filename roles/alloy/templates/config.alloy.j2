@@ -1,0 +1,54 @@
+// Ansible - managed
+
+// Scrape CheckMK's Prometheus metrics endpoint
+prometheus.scrape "checkmk_nagios_exporter" {
+  targets = [
+    {"__address__" = "<hidden>:9927"},
+  ]
+  job_name        = "nagios"
+  scrape_interval = "60s"
+  forward_to      = [prometheus.remote_write.mimir.receiver]
+}
+
+// Remote write to centralised Mimir instance
+prometheus.remote_write "mimir" {
+  endpoint {
+    url = "http://<hidden>:9009/api/v1/push"
+
+    headers = {
+      "X-Scope-OrgID" = "general-infra",
+    }
+  }
+}
+
+// Receives pushed metrics from GPU nodes
+prometheus.receive_http "gpu_nodes" {
+  http {
+    listen_address = "0.0.0.0"
+    listen_port    = 9999
+  }
+  forward_to = [prometheus.remote_write.mimir_mare.receiver]
+}
+
+// Tenant is fixed here — headers from pushing nodes are dropped, so this
+// is the only place "MARE" gets set
+prometheus.remote_write "mimir_mare" {
+  endpoint {
+    name = "prometheus-onprem-mare"
+    url  = "http://<hidden>:9009/api/v1/push"
+
+    headers = {
+      "X-Scope-OrgID" = "gpu-hv",
+    }
+
+    queue_config {
+      capacity             = 2500
+      max_shards           = 200
+      max_samples_per_send = 500
+    }
+
+    metadata_config {
+      max_samples_per_send = 500
+    }
+  }
+}

@@ -1,0 +1,14 @@
+---
+- name: Install ufw
+  ansible.builtin.package:
+    name: "{{ ufw_package }}"
+    state: present
+    update_cache: true
+  register: install_package
+
+- name: New install (UFW was not already installed)
+  block:
+    - name: Reset ufw before adding rules
+      community.general.ufw:
+        state: reset
+  when: install_package.changed

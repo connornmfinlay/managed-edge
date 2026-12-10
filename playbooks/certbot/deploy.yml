@@ -1,0 +1,82 @@
+---
+- name: Deploy certbot config
+  hosts: certbot
+  become: true
+  gather_facts: true
+  vars:
+    ssh_user: certbot
+    ssh_key: "~/.ssh/letencrypt-deploy.key"
+    ssh_target_group: lego_targets
+    certificate_dir: /etc/ssl/certbot/
+
+  pre_tasks:
+    - name: Setup lego Targets
+      tags: lego_targets
+      block:
+        - name: Create ssh key to use for certificate deployment
+          community.crypto.openssh_keypair:
+            path: "{{ ssh_key }}"
+            type: ed25519
+            comment: Certificate deploymeny key
+          register: ssh_keygen
+
+        - name: create user to deploy certificates
+          ansible.builtin.user:
+            name: "{{ ssh_user }}"
+            shell: "/bin/sh"
+          delegate_to: "{{ item }}"
+          loop: "{{ groups[ssh_target_group] | default([]) }}"
+
+        - name: Deploy key to target servers
+          ansible.posix.authorized_key:
+            user: "{{ ssh_user }}"
+            state: present
+            key: "{{ ssh_keygen.public_key }}"
+            comment: "{{ inventory_hostname }} Deploy Certs"
+          delegate_to: "{{ item }}"
+          loop: "{{ groups[ssh_target_group] | default([]) }}"
+
+        - name: Create certificate directory
+          ansible.builtin.file:
+            path: "{{ certificate_dir }}"
+            owner: "root"
+            group: "{{ ssh_user }}"
+            state: directory
+            mode: '0770'
+          delegate_to: "{{ item }}"
+          loop: "{{ groups[ssh_target_group] | default([]) }}"
+
+        - name: Find the path for the 'systemctl' executable
+          ansible.builtin.command: which systemctl
+          register: systemctl_path
+          changed_when: false
+          check_mode: false
+          failed_when: systemctl_path.rc != 0
+
+        - name: Setup sudo rules
+          ansible.builtin.copy:
+            content: |
+              {{ ssh_user }} ALL=(root) NOPASSWD: {{ systemctl_path.stdout }} reload haproxy.service
+            dest: /etc/sudoers.d/haproxy_reload
+            validate: /usr/sbin/visudo -csf %s
+          delegate_to: "{{ item }}"
+          loop: "{{ groups[ssh_target_group] | default([]) }}"
+          when: "item in groups['haproxy']"
+
+        - name: Setup ssh config
+          ansible.builtin.blockinfile:
+            path: "~/.ssh/config"
+            create: true
+            block: |
+              Host {{ item }}
+                User {{ ssh_user }}
+              {% if hostvars[item].vlan_3041_ip is defined %}
+                Hostname {{ hostvars[item].vlan_3041_ip }}
+              {% endif %}
+                IdentityFile {{ ssh_keygen.filename }}
+            marker: "# {mark} ANSIBLE MANAGED BLOCK {{ item }}"
+          loop: "{{ groups[ssh_target_group] | default([]) }}"
+
+  roles:
+    - role: ufw
+    - role: lego

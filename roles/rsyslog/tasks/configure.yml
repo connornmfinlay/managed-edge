@@ -1,0 +1,27 @@
+---
+- name: Deploy rsyslog listener configuration
+  ansible.builtin.template:
+    src: 10-listeners.conf.j2
+    dest: "{{ rsyslog_config_dir }}/10-listeners.conf"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart rsyslog
+
+- name: Deploy rsyslog permission configuration
+  ansible.builtin.template:
+    src: 20-permissions.conf.j2
+    dest: "{{ rsyslog_config_dir }}/20-permissions.conf"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart rsyslog
+
+- name: Deploy rsyslog rule configuration
+  ansible.builtin.template:
+    src: 30-rules.conf.j2
+    dest: "{{ rsyslog_config_dir }}/30-rules.conf"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart rsyslog

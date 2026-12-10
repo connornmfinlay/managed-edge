@@ -1,0 +1,11 @@
+---
+- name: Install haproxy
+  ansible.builtin.package:
+    name: "{{ haproxy_package }}"
+    state: present
+    update_cache: true
+
+- name: Enable haproxy
+  ansible.builtin.service:
+    name: "{{ haproxy_service }}"
+    enabled: true

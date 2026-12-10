@@ -1,0 +1,60 @@
+---
+- name: Install build dependencies
+  ansible.builtin.apt:
+    name: "{{ mfa_build_deps }}"
+    state: present
+
+- name: Copy source code
+  ansible.builtin.copy:
+    src: "{{ mfa_pam_source }}"
+    dest: "{{ mfa_source_dest }}"
+
+- name: Run autoreconf script
+  block:
+    - name: Run autoreconf
+      ansible.builtin.command:
+        cmd: "autoreconf -i"
+        chdir: "{{ mfa_build_dir }}"
+        creates: "{{ mfa_build_dir }}/configure"
+  rescue:
+    - name: Run autoupdate
+      ansible.builtin.command:
+        cmd: "autoupdate"
+        chdir: "{{ mfa_build_dir }}"
+
+    - name: Retrying autoreconf
+      ansible.builtin.command:
+        cmd: "autoreconf -i"
+        chdir: "{{ mfa_build_dir }}"
+
+- name: Run the configure file
+  ansible.builtin.command:
+    argv:
+      - ./configure
+      - --with-pam-dir={{ mfa_install_dir }}
+    chdir: "{{ mfa_build_dir }}"
+    creates: "{{ mfa_build_dir }}/Makefile"
+
+- name: Compile pam modules
+  community.general.make:
+    chdir: "{{ mfa_build_dir }}"
+
+- name: Install pam modules
+  community.general.make:
+    chdir: "{{ mfa_build_dir }}"
+    target: install
+
+- name: Confirm that module was installed exist
+  block:
+    - name: stat module file
+      ansible.builtin.stat:
+        path: "{{ mfa_install_dir }}/{{ mfa_pam_so }}"
+      register: module_file
+
+    - name: Check module was installed
+      ansible.builtin.assert:
+        that:
+          - module_file.stat.exists
+          - module_file.stat.isreg | default(False)
+        fail_msg: "'{{ mfa_install_dir }}/{{ mfa_pam_so }}' was not installed properly"
+        success_msg: "'{{ mfa_install_dir }}/{{ mfa_pam_so }}' was installed correctly"

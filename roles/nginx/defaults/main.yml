@@ -1,0 +1,7 @@
+---
+nginx_config_dir: "/etc/nginx"
+nginx_config_dirs: []
+nginx_sites_enabled: false
+nginx_sites_available_path: "{{ nginx_config_dir }}/sites-available"
+nginx_sites_enabled_path: "{{ nginx_config_dir }}/sites-enabled"
+nginx_sites: []

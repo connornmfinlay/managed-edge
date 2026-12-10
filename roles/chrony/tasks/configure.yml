@@ -1,0 +1,18 @@
+---
+# I think a better apporach is to only use /etc/chrony/conf.d and leave base config file.
+# Only issue with this approach is ubuntu ships a set of default pool to use.
+# These cannot be disabled without removing them from the config which this template does.
+# In reality there is not a huge issue also having these pools available especially if 'prefer' is set on custom server.
+- name: Copy chrony config
+  ansible.builtin.template:
+    src: "chrony.conf.j2"
+    dest: "{{ chrony_config_file }}"
+    mode: "0644"
+  notify: Restart chronyc
+
+- name: Copy chrony sources
+  ansible.builtin.template:
+    src: "chrony.sources.j2"
+    dest: "{{ chrony_sources_dir }}/chrony.sources"
+    mode: "0644"
+  notify: Reload sources

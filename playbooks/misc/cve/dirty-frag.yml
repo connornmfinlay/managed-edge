@@ -1,0 +1,52 @@
+---
+- name: Mitigate CVE dirty fragment (CVE-2026-43284, CVE-2026-43500)
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Deploy modprobe blacklist for esp4, esp6, rxrpc
+      ansible.builtin.copy:
+        dest: /etc/modprobe.d/dirtyfrag.conf
+        content: |
+          install esp4 /bin/false
+          install esp6 /bin/false
+          install rxrpc /bin/false
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Unload esp4 module if present
+      community.general.modprobe:
+        name: esp4
+        state: absent
+      ignore_errors: true
+
+    - name: Unload esp6 module if present
+      community.general.modprobe:
+        name: esp6
+        state: absent
+      ignore_errors: true
+
+    - name: Unload rxrpc module if present
+      community.general.modprobe:
+        name: rxrpc
+        state: absent
+      ignore_errors: true
+
+    - name: Drop kernel caches
+      ansible.builtin.shell:
+        cmd: echo 3 > /proc/sys/vm/drop_caches
+      changed_when: false
+
+    - name: Check for loaded esp4, esp6, rxrpc modules
+      ansible.builtin.shell:
+        cmd: lsmod | grep -E '^(esp4|esp6|rxrpc)\s' || true
+      register: lsmod_output
+      changed_when: false
+
+    - name: Assert no vulnerable modules are loaded
+      ansible.builtin.assert:
+        that:
+          - lsmod_output.stdout == ""
+        success_msg: "No vulnerable modules loaded - mitigation is active"
+        fail_msg: "One or more modules still loaded: {{ lsmod_output.stdout }}"

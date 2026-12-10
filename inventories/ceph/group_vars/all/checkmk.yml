@@ -1,0 +1,4 @@
+checkmk_site: "pan_cr4"
+checkmk_automation_user: automation
+checkmk_server_url: "http://<hidden>/"
+checkmk_folder: ceph

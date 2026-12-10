@@ -1,0 +1,22 @@
+---
+haproxy_config_file: /etc/haproxy/haproxy.cfg
+haproxy_template: "haproxy.cfg.j2"
+
+haproxy_socket: /run/haproxy/admin.sock
+haproxy_stats_timeout: 30s
+haproxy_chroot: /var/lib/haproxy
+haproxy_user: haproxy
+haproxy_group: haproxy
+haproxy_backend_default_balance: roundrobin
+
+haproxy_dhparam: "no"
+haproxy_dhparam_file: dhparam
+haproxy_dhparam_location: /etc/haproxy/dhparam
+
+haproxy_global_vars: []
+haproxy_defaults_vars: []
+
+# Default haproxy timeouts
+haproxy_connect_timeout: 5000
+haproxy_client_timeout: 50000
+haproxy_server_timeout: 50000

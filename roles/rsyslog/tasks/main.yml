@@ -1,0 +1,13 @@
+---
+- import_tasks: install.yml
+  tags: 
+    - rsyslog
+    - install
+    - rsyslog_install
+
+- import_tasks: configure.yml
+  tags:
+    - rsyslog
+    - config
+    - rsyslog_config
+  

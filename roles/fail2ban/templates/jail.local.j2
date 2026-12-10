@@ -1,0 +1,11 @@
+{% for jail in f2b_jails %}
+[{{ jail.name }}]
+{% for key, value in jail.config.items() %}
+{% if value is boolean %}
+{{ key }} = {{ value | lower }}
+{% else %}
+{{ key }} = {{ value }}
+{% endif %}
+{% endfor %}
+
+{% endfor %}

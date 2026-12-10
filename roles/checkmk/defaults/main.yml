@@ -1,0 +1,18 @@
+---
+checkmk_site: "cmk"
+checkmk_automation_user: automation
+
+checkmk_agent_version: "2.5.0p8-1"
+checkmk_package_deb: "check-mk-agent_{{ checkmk_agent_version }}_all.deb"
+checkmk_package_rpm: "check-mk-agent-{{ checkmk_agent_version }}.noarch.rpm"
+
+checkmk_validate_certs: false
+checkmk_agent_port: 6556
+
+checkmk_agent_pkg: check-mk-agent
+checkmk_cleanup_enabled: true
+checkmk_purge_on_remove: true
+checkmk_cleanup_paths:
+  - /var/lib/cmk-agent
+  - /etc/check_mk
+  - /usr/lib/check_mk_agent

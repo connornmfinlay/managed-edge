@@ -1,0 +1,9 @@
+---
+- name: Playbook to configure IPA clients
+  hosts: ipaclients
+  gather_facts: true
+  become: true
+
+  roles:
+    - role: freeipa.ansible_freeipa.ipaclient
+      state: "{{ ipa_client_state | default('present') }}"

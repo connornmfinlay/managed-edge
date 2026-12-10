@@ -1,0 +1,10 @@
+---
+all:
+  children:
+    openstack:
+      hosts:
+        os-ctrl04:
+        os-ctrl05:
+        os-ctrl06:
+        os-admin02:
+

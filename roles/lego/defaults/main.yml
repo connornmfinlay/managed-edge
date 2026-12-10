@@ -1,0 +1,10 @@
+lego_script: /usr/local/bin/lego
+lego_path: "./.lego"
+lego_dry_run: false
+lego_admin_email: admin@example.com
+
+lego_renew_cron: "*-*-* 5:30"
+lego_renew_delay: "1h"
+lego_renew_days: 15
+lego_renew_script: /usr/local/bin/renew-certs.sh
+lego_deploy_script: /usr/local/bin/deploy-hook.sh

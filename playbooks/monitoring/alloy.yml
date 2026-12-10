@@ -1,0 +1,9 @@
+---
+- name: Deploy alloy config
+  hosts: alloy01
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: ufw
+    - role: alloy

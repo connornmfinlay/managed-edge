@@ -1,0 +1,41 @@
+---
+- name: Add check to hosts to count number of kernels
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Copy script
+      ansible.builtin.copy:
+        dest: /usr/lib/check_mk_agent/local/kernel-count.sh
+        mode: '0755'
+        content: |
+          #!/usr/bin/env bash
+          warn=4
+          crit=5
+          service="kernels_installed"
+          count=0
+          
+          if command -v dpkg-query >/dev/null 2>&1; then
+              # Ubuntu / Debian
+              count=$(dpkg-query -W -f '${db:Status-Status} ${Package}\n' 'linux-image-[0-9]*' 2>/dev/null | awk '$1 == "installed" {print}' | wc -l)
+          elif command -v rpm >/dev/null 2>&1; then
+              # Rocky / RHEL
+              count=$(rpm -q kernel 2>/dev/null | wc -l)
+          else
+              echo "3 $service count=0;;; UNKNOWN - no supported package manager found"
+              exit 0
+          fi
+          
+          if [ "$count" -ge "$crit" ]; then
+              state=2
+              msg="CRIT - $count kernels installed"
+          elif [ "$count" -ge "$warn" ]; then
+              state=1
+              msg="WARN - $count kernels installed"
+          else
+              state=0
+              msg="OK - $count kernels installed"
+          fi
+          echo "$state $service count=$count;$warn;$crit $msg"
+

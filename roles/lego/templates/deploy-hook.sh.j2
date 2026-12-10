@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+
+main() {
+    PEM_FILE="${1:-$LEGO_CERT_PEM_PATH}"
+    CRT_FILE="${2:-$LEGO_CERT_PATH}"
+    KEY_FILE="${3:-$LEGO_CERT_KEY_PATH}"
+
+    CERT_NAME="${PEM_FILE##*/}"
+
+{% for domain in lego_domains %}
+{% for target in domain.targets %}
+    if [[ "{{ domain.domains[0] }}" == "${CERT_NAME%.pem}" ]]; then
+        if rsync "$PEM_FILE" "$CRT_FILE" "$KEY_FILE" {{ target }}:/etc/ssl/certbot/ 2>/dev/null; then
+            echo $'\e[33m'"Copied certificate to {{ target }}"$'\e[0m'
+{% if domain.service is defined %}
+            echo $'\e[33m'"Reloading {{ domain.service }} on {{ target }}"$'\e[0m'
+            reload_service "{{ target }}" "{{ domain.service }}"
+{% else %}
+            echo $'\e[36m'"No service reload required on {{ target }}"$'\e[0m'
+{% endif %}
+        else
+            echo $'\e[31m'"Failed fails to send certficate to {{ target }}"$'\e[0m'
+        fi
+        echo
+    fi
+
+{% endfor %}
+{% endfor %}
+}
+
+reload_service() {
+    local TARGET="$1"
+    local SERVICE="$2"
+    ssh "$TARGET" -- sudo /usr/bin/systemctl reload "$SERVICE".service
+}
+
+main "$@"

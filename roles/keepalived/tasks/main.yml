@@ -1,0 +1,12 @@
+---
+- import_tasks: install.yml
+  tags:
+    - keepalived
+    - install
+    - keepalived_install
+
+- import_tasks: configure.yml
+  tags:
+    - keepalived
+    - config
+    - keepalived_config

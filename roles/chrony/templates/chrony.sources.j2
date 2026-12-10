@@ -1,0 +1,6 @@
+{% for server in chrony_sources.servers | default([]) %}
+server {{ server.source }} {{ server.options | join(' ') }}
+{% endfor %}
+{% for pool in chrony_sources.pools | default([]) %}
+pool {{ pool.source }} {{ pool.options | join(' ') }}
+{% endfor %}

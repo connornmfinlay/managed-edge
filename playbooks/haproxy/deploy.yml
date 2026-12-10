@@ -1,0 +1,44 @@
+---
+- name: Deploy haproxy config
+  hosts: haproxy
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Generate vars
+      tags: [ufw, ufw_config, keepalived, keepalived_config, config]
+      block:
+        # Each haproxy server builds a list of the other haproxy server IPs
+        # The list is need to generate additional ufw rules and configure keepalived
+        - name: Collect peer hostnames (exclude self)
+          ansible.builtin.set_fact:
+            _peer_hosts: "{{ groups['haproxy'] | default([]) | difference([inventory_hostname]) }}"
+
+        - name: Build peer IP list (prefer haproxy_peer_src_ip, fallback to default IPv4)
+          ansible.builtin.set_fact:
+            keepalived_unicast_peers: "{{ (_peer_ips | default([])) + [ hostvars[item].haproxy_peer_src_ip
+                            | default(hostvars[item].ansible_facts.default_ipv4.address) ] }}"
+          loop: "{{ _peer_hosts }}"
+          when: _peer_hosts | length > 0
+
+        - name: Turn peer IPs into UFW rules (allow to and from each)
+          ansible.builtin.set_fact:
+            _ufw_peer_rules: >-
+              {{
+                (_ufw_peer_rules | default([]))
+                + [
+                    { 'rule': 'allow', 'from_ip': item, 'direction': 'in', 'comment': 'Allow incoming from other haproxy servers' },
+                    { 'rule': 'allow', 'to_ip': item, 'direction': 'out', 'comment': 'Allow outgoing to other haproxy servers' }
+                  ]
+              }}
+          loop: "{{ (keepalived_unicast_peers | default([])) | unique }}"
+
+
+        - name: Final UFW rules = base + peer rules
+          ansible.builtin.set_fact:
+            ufw_rules: "{{ (ufw_rules | default([])) + (_ufw_peer_rules | default([])) }}"
+
+  roles:
+    - role: ufw
+    - role: keepalived
+    - role: haproxy

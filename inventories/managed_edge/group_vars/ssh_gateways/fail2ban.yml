@@ -1,0 +1,17 @@
+---
+f2b_jails:
+  - name: sshd
+    config:
+      enabled: true
+      port: ssh
+      logpath: "{{ f2b_log_ssh }}"
+      maxretry: 3
+      bantime: 5m
+      findtime: 600
+      bantime.increment: true
+      bantime.factor: 2
+      bantime.max: 86400
+      bantime.reset: 86400
+      ignoreip: support01,devops01
+      banaction: nftables[type=multiport]
+    filter: [] # Not currently implemeted since sshd has predefined jail.

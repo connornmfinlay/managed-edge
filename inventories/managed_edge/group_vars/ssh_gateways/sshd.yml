@@ -1,0 +1,38 @@
+---
+sshd_config:
+  Ciphers: chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
+  MACs: hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+  LoginGraceTime: 30
+  PermitRootLogin: 'no'
+  MaxAuthTries: 3
+  ChallengeResponseAuthentication: 'yes'
+  KbdInteractiveAuthentication: 'yes'
+  GSSAPICleanupCredentials: 'no'
+  X11UseLocalhost: 'no'
+  ClientAliveInterval: 3600
+  ClientAliveCountMax: 4
+  DebianBanner: 'no'
+  maxstartups: 10:30:60
+
+sshd_ip_map:
+  support01: <hidden>
+  support02: <hidden>
+  devops01: <hidden>
+
+sshd_match_blocks:
+  - criteria: "User hpcsys Address {{ sshd_ip_map-support01 }},{{ sshd_ip_map-support02 }},{{ sshd_ip_map-devops02 }}"
+    options:
+      MaxSessions: 1
+      AuthenticationMethods: "publickey"
+      PermitRootLogin: "yes"
+
+  - criteria: User *,!hpcsys
+    options:
+      AuthorizedKeysCommand: /usr/bin/sss_ssh_authorizedkeys
+      AuthorizedKeysCommandUser: nobody
+      MaxSessions: 0
+      AuthenticationMethods: "publickey,keyboard-interactive"
+
+  - criteria: User hpcsys Address *,!{{ sshd_ip_map-support01 }},!{{ sshd_ip_map-support02 }},!{{ sshd_ip_map-devops02 }}
+    options:
+      MaxSessions: 0

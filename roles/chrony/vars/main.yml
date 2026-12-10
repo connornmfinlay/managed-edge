@@ -1,0 +1,4 @@
+---
+# Vars here work for ubuntu 24.04 Rocky uses different values
+chrony_config_file: /etc/chrony/chrony.conf
+chrony_sources_dir: /etc/chrony/sources.d

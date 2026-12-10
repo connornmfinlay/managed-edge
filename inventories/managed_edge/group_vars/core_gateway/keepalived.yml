@@ -1,0 +1,24 @@
+---
+# Keepalived
+# Ranges & IPs
+core_gateway_vip_addr: <hidden>/28
+keepalived_gateway: <hidden>
+
+# Config file
+keepalived_interface: enp5s0
+keepalived_vip_interface: enp6s0
+keepalived_router_id: 54
+keepalived_interval: 1
+keepalived_instance: gateway
+keepalived_check: 
+    enabled: yes
+    name: sshd
+    command: "/usr/bin/systemctl is-active --quiet ssh"
+    interval: 2
+    weight: 2
+keepalived_vip:
+  - { ip: "{{ core_gateway_vip_addr }}", interface: "{{ keepalived_vip_interface }}" }
+keepalived_routes:
+  - { destination: default, ip: "{{ keepalived_gateway }}", interface: "{{ keepalived_vip_interface }}" }
+keepalived_template_file: keepalived.conf.j2
+keepalived_config_file: /etc/keepalived/keepalived.conf

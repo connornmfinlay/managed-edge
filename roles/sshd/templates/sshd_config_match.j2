@@ -1,0 +1,8 @@
+# SSH Match User Config
+{% for match in sshd_match_blocks | default ([]) %}
+Match {{ match.criteria }}
+{% for key, value in match.options.items() %}
+    {{ key }} {{ value }}
+{% endfor %}
+
+{% endfor %}

@@ -1,0 +1,19 @@
+---
+- name: Gather minimal facts
+  ansible.builtin.setup:
+    gather_subset:
+      - pkg_mgr
+      - os_family
+      - service_mgr
+  tags:
+    - checkmk
+    - install
+
+- name: Remove old checkmk agent
+  ansible.builtin.import_tasks: uninstall.yml
+
+- name: Install checkmk agent
+  ansible.builtin.import_tasks: install.yml
+
+- name: Register checkmk agent
+  ansible.builtin.import_tasks: register.yml

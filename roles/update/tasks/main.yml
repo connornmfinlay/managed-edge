@@ -1,0 +1,14 @@
+---
+- name: Gather minimal facts
+  tags:
+    - update
+    - maintenance
+  ansible.builtin.setup:
+    gather_subset:
+      - '!all'
+      - '!min'
+      - pkg_mgr
+
+- name: Include manager-specific tasks
+  ansible.builtin.include_tasks: "{{ ansible_pkg_mgr }}.yml"
+  when: ansible_pkg_mgr in ['apt','dnf']

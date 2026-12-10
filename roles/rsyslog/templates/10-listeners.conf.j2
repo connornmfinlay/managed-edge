@@ -1,0 +1,14 @@
+#
+# Overwrite the default TCP and UDP config.
+#
+{% if rsyslog_enable_udp %}
+# provides UDP syslog reception
+module(load="imudp")
+input(type="imudp" port="{{ rsyslog_udp_port }}")
+{% endif %}
+
+{% if rsyslog_enable_tcp %}
+# provides TCP syslog reception
+module(load="imtcp")
+input(type="imtcp" port="{{ rsyslog_tcp_port }}")
+{% endif %}

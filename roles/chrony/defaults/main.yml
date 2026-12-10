@@ -1,0 +1,24 @@
+---
+# Vars here work for ubuntu 24.04 Rocky uses different values
+chrony_package: chrony
+chrony_service: chrony
+
+chrony_sources:
+  servers: []
+  pools:
+    - source: ntp.ubuntu.com
+      options:
+        - "iburst"
+        - "maxsources 4"
+    - source: 0.ubuntu.pool.ntp.org
+      options:
+        - "iburst"
+        - "maxsources 1"
+    - source: 1.ubuntu.pool.ntp.org
+      options:
+        - "iburst"
+        - "maxsources 1"
+    - source: 2.ubuntu.pool.ntp.org
+      options:
+        - "iburst"
+        - "maxsources 2"

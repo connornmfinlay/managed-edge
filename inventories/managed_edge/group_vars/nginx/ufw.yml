@@ -1,0 +1,15 @@
+---
+# UFW
+# Ranges & IPs
+ufw_support_services: <hidden>/26
+ufw_checkmk: <hidden>/32
+
+# Rules
+outgoing_policy: allow
+incoming_policy: deny
+
+ufw_rules:
+  - { rule: allow, port: 22, proto: tcp, from_ip: "{{ ufw_support_services }}", comment: "Allow SSH in from Support Services"}
+  #- { rule: allow, port: 80, proto: tcp, from_ip: 0.0.0.0/0, comment: "Allow HTTP"}
+  #- { rule: allow, port: 443, proto: tcp, from_ip: 0.0.0.0/0, comment: "Allow HTTPS"}
+  - { rule: allow, port: 6556, proto: tcp, from_ip: "{{ ufw_checkmk }}", comment: "Allow CheckMK"}

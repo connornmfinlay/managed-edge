@@ -1,0 +1,12 @@
+---
+- name: Install alloy
+  ansible.builtin.import_tasks: install.yml
+  tags:
+    - alloy
+    - install
+
+- name: Configure alloy
+  ansible.builtin.import_tasks: configure.yml
+  tags:
+    - alloy
+    - configure

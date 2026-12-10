@@ -1,0 +1,4 @@
+mfa_source_dest: ~/
+mfa_url_loc: /etc/default/pam-url
+mfa_install_dir: /usr/lib/security/
+mfa_pam_dir: /etc/pam.d

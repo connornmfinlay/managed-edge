@@ -1,0 +1,8 @@
+- name: Configure keepalived
+  ansible.builtin.template:
+    src: "{{ keepalived_template_file }}"
+    dest: "{{ keepalived_config_file }}"
+    mode: 0644
+    validate: keepalived -t -f %s
+  notify:
+    - Restart keepalived

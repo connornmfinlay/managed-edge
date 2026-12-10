@@ -1,0 +1,4 @@
+checkmk_server_url: "http://<hidden>/"
+
+checkmk_server_ip: <hidden>
+checkmk_folder: k8s
